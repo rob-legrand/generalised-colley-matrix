@@ -646,7 +646,7 @@ document.addEventListener('DOMContentLoaded', function () {
          const howFarFromTopThreeClasses = Object.fromEntries(countiesInfo.map(
             (county) => [county.countyCode, (
                county.classLevel <= 3
-               ? county.classLevel * 10
+               ? county.classLevel
                : county.countyCode === 'abd'
                ? 100
                : 900
@@ -697,8 +697,8 @@ document.addEventListener('DOMContentLoaded', function () {
             Object.keys(havePlayedEachOther).forEach(function (teamA) {
                Object.keys(havePlayedEachOther).forEach(function (teamB) {
                   if (havePlayedEachOther[teamA][teamB]) {
-                     if (howFarFromTopThreeClasses[teamA] > howFarFromTopThreeClasses[teamB] + 1) {
-                        howFarFromTopThreeClasses[teamA] = howFarFromTopThreeClasses[teamB] + 1;
+                     if (howFarFromTopThreeClasses[teamA] > howFarFromTopThreeClasses[teamB] + 10) {
+                        howFarFromTopThreeClasses[teamA] = howFarFromTopThreeClasses[teamB] + 10;
                      }
                   }
                });
