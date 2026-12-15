@@ -642,6 +642,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
          newColleyLeague = colley.createLeague();
 
+         const havePlayedEachOther = {};
+         const howFarFromTopThreeClasses = Object.fromEntries(countiesInfo.map(
+            (county) => [county.countyCode, (
+               county.classLevel <= 3
+               ? county.classLevel * 10
+               : county.countyCode === 'abd'
+               ? 100
+               : 900
+            )]
+         ));
+
          matchResultsInputElement.value.split('\n').forEach(function (inputLine) {
             const inputTokens = inputLine.replace(/\s+/g, ' ').trim().split(' ');
             if (inputTokens.length >= 3) {
@@ -658,6 +669,12 @@ document.addEventListener('DOMContentLoaded', function () {
                   ? inputWeight
                   : 1
                );
+
+               havePlayedEachOther[team1] ??= {};
+               havePlayedEachOther[team1][team2] = true;
+               havePlayedEachOther[team2] ??= {};
+               havePlayedEachOther[team2][team1] = true;
+
                if (Object.hasOwn(pointValues, matchResult)) {
                   newColleyLeague = colley.addMatchResult(
                      newColleyLeague,
@@ -675,6 +692,46 @@ document.addEventListener('DOMContentLoaded', function () {
                }
             }
          });
+
+         Object.keys(havePlayedEachOther).forEach(function () {
+            Object.keys(havePlayedEachOther).forEach(function (teamA) {
+               Object.keys(havePlayedEachOther).forEach(function (teamB) {
+                  if (havePlayedEachOther[teamA][teamB]) {
+                     if (howFarFromTopThreeClasses[teamA] > howFarFromTopThreeClasses[teamB] + 1) {
+                        howFarFromTopThreeClasses[teamA] = howFarFromTopThreeClasses[teamB] + 1;
+                     }
+                  }
+               });
+            });
+         });
+         Object.keys(havePlayedEachOther).forEach(function (team) {
+            Object.keys(havePlayedEachOther).forEach(function (teamA) {
+               Object.keys(havePlayedEachOther).forEach(function (teamB) {
+                  if (havePlayedEachOther[teamA][team] && havePlayedEachOther[team][teamB]) {
+                     havePlayedEachOther[teamA][teamB] = true;
+                  }
+               });
+            });
+         });
+         matchResultsInputElement.value = Object.keys(howFarFromTopThreeClasses).map(
+            (team) => howFarFromTopThreeClasses[team] + ' ' + team + '\n'
+         ).join('') + countiesInfo.map(
+            (county) => county.countyCode
+         ).join() + '\n' + countiesInfo.map(
+            (county) => county.countyCode
+         ).filter(
+            (county) => !Object.hasOwn(havePlayedEachOther, county)
+         ).toSorted().join() + '\n' + countiesInfo.map(
+            (county) => (
+               !Object.hasOwn(havePlayedEachOther, county.countyCode)
+               ? 'X'
+               : Object.hasOwn(havePlayedEachOther[county.countyCode], 'sus')
+               ? '1'
+               : '2'
+            ) + ' ' + county.countyCode + '\n'
+         ).join('') + Object.keys(havePlayedEachOther).toSorted().map(
+            (team) => team + ': ' + Object.keys(havePlayedEachOther[team]).toSorted().join() + '\n'
+         ).join('');
 
          return (
             document.querySelector('#laplace-by-class').checked
